@@ -6,36 +6,38 @@ service cloud.firestore {
       return signedIn() &&
         exists(/databases/$(database)/documents/rooms/$(roomId)/members/$(request.auth.uid));
     }
+
     match /profiles/{uid} {
-      allow read: if signedIn();
-      allow create, update: if signedIn() && request.auth.uid == uid;
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['username', 'email', 'createdAt']);
+      allow delete: if false;
     }
+
+    // Room codes and membership are managed only by trusted Cloud Functions.
     match /roomCodes/{code} {
-      allow get: if signedIn();
-      allow list: if false;
-      allow create: if signedIn() &&
-        request.resource.data.keys().hasOnly(['roomId']) &&
-        request.resource.data.roomId is string;
-      allow update, delete: if false;
+      allow read, write: if false;
     }
+
     match /rooms/{roomId} {
-      allow get: if signedIn();
-      allow list: if false;
-      allow create: if signedIn() &&
-        request.resource.data.owner == request.auth.uid;
-      allow update, delete: if false;
+      allow get: if isMember(roomId);
+      allow list, create, update, delete: if false;
+
       match /members/{uid} {
-        allow get, list: if isMember(roomId);
-        allow create: if signedIn() && request.auth.uid == uid;
-        allow update, delete: if false;
+        allow read: if isMember(roomId);
+        allow write: if false;
       }
+
       match /messages/{messageId} {
         allow read: if isMember(roomId);
-        allow create: if isMember(roomId) &&
-          request.resource.data.uid == request.auth.uid &&
-          request.resource.data.text is string &&
-          request.resource.data.text.size() > 0 &&
-          request.resource.data.text.size() <= 4000;
+        allow create: if isMember(roomId)
+          && request.resource.data.keys().hasOnly(['text', 'uid', 'username', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 4000
+          && request.resource.data.username is string
+          && request.resource.data.username.size() <= 40;
         allow update, delete: if false;
       }
     }
