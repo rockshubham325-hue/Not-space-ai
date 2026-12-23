@@ -1,7 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
-import { getFunctions } from "firebase/functions";
 
 const c = {
   apiKey: "AIzaSyDN9-t7ahYiRS2-SKpdh4i3gG73nw8DY7g",
@@ -16,4 +15,3 @@ const app = initializeApp(c);
 export const firebaseReady = true;
 export const auth = getAuth(app);
 export const db = getFirestore(app);
-export const functions = getFunctions(app, "asia-south1");
