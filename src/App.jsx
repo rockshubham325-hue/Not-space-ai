@@ -7,6 +7,28 @@ const makeCode=()=>{const bytes=new Uint8Array(12);crypto.getRandomValues(bytes)
 export default function App(){
  const[u,U]=useState(null),[mode,M]=useState("login"),[email,E]=useState(""),[pw,P]=useState(""),[name,N]=useState(""),[room,R]=useState(null),[code,C]=useState(""),[roomName,RN]=useState("My Space"),[msg,MSG]=useState(""),[items,I]=useState([]),[err,ERR]=useState(""),[busy,B]=useState(false);
  useEffect(()=>auth?onAuthStateChanged(auth,U):undefined,[]);
+ // Check the deployed build periodically. When a newer build is live, refresh the client automatically.
+ useEffect(()=>{
+  let stopped=false;
+  const check=async()=>{
+   try{
+    const response=await fetch(`/version.json?t=${Date.now()}`,{cache:"no-store"});
+    if(!response.ok)return;
+    const data=await response.json();
+    const latest=String(data.version||"");
+    if(!latest)return;
+    const current=sessionStorage.getItem("notespace-build");
+    if(!current){sessionStorage.setItem("notespace-build",latest);return;}
+    if(current!==latest&&!stopped){
+     sessionStorage.setItem("notespace-build",latest);
+     window.location.reload();
+    }
+   }catch{/* Keep the current session running if the update check is offline. */}
+  };
+  check();
+  const timer=setInterval(check,60000);
+  return()=>{stopped=true;clearInterval(timer);};
+ },[]);
  useEffect(()=>{if(!u||!room||!db)return;return onSnapshot(query(collection(db,"rooms",room.id,"messages"),orderBy("createdAt","asc")),s=>I(s.docs.map(d=>({id:d.id,...d.data()}))),e=>ERR(e.message));},[u,room]);
  async function account(e){e.preventDefault();ERR("");try{if(mode==="signup"){const x=await createUserWithEmailAndPassword(auth,email,pw);await updateProfile(x.user,{displayName:name});await setDoc(doc(db,"profiles",x.user.uid),{username:name,email,createdAt:serverTimestamp()});}else await signInWithEmailAndPassword(auth,email,pw);}catch(x){ERR(x.message)}}
  async function create(){if(busy)return;B(true);ERR("");try{const code=makeCode(),roomRef=doc(collection(db,"rooms")),codeRef=doc(db,"roomCodes",code),memberRef=doc(db,"rooms",roomRef.id,"members",u.uid),batch=writeBatch(db),cleanName=roomName.trim().slice(0,40)||"My Space";batch.set(roomRef,{name:cleanName,code,owner:u.uid,createdAt:serverTimestamp()});batch.set(codeRef,{roomId:roomRef.id});batch.set(memberRef,{username:u.displayName||"Member",joinedAt:serverTimestamp()});await batch.commit();R({id:roomRef.id,name:cleanName,code});}catch(x){ERR(x.message)}finally{B(false)}}
