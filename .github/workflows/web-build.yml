@@ -23,7 +23,7 @@ jobs:
       - name: Install dependencies
         run: npm install
       - name: Run regression tests
-        run: npm test
+        run: npm run test:repeat
       - name: Build web app
         run: npm run build
       - name: Verify output
