@@ -25,8 +25,9 @@ service cloud.firestore {
       allow list: if false;
       allow create: if signedIn()
         && code.matches('NS-[A-F0-9]{24}')
-        && request.resource.data.keys().hasOnly(['roomId'])
+        && request.resource.data.keys().hasOnly(['roomId','passwordHash'])
         && request.resource.data.roomId is string
+        && (!('passwordHash' in request.resource.data) || (request.resource.data.passwordHash is string && request.resource.data.passwordHash.matches('[a-f0-9]{64}')))
         && getAfter(roomPath(request.resource.data.roomId)).data.owner == request.auth.uid
         && getAfter(roomPath(request.resource.data.roomId)).data.code == code;
       allow update, delete: if false;
