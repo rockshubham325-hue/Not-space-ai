@@ -1,27 +1,28 @@
 # NoteSpace AI — Incremental Roadmap
 
-This roadmap is intentionally staged. Work in order; do not start later stages while earlier stages have release-blocking defects.
+Work in order. Do not start later stages while earlier stages have release-blocking defects.
 
 ## Phase 0 — Repository and build foundation
 - [x] React + Vite scaffold committed.
 - [x] Firebase client configuration committed.
-- [x] Initial Firestore rules committed and manually published by project owner.
+- [x] Initial Firestore rules committed (owner reports publishing them; verify before release).
 - [x] Capacitor Android wrapper configuration added.
-- [x] GitHub Actions workflow files added for web hosting and Android APK build.
-- [x] Initial web version polling hook added.
-- [ ] Validate all workflows against the current default branch and correct any errors.
-- [ ] Confirm reproducible npm install and production build.
-- [ ] Add automated linting, tests, and Firebase Emulator security-rule tests.
-- [ ] Confirm GitHub Actions secrets/permissions without exposing credentials.
+- [x] GitHub Actions Android APK workflow added (build not yet verified).
+- [x] Vercel SPA routing and deployment configuration added.
+- [x] GitHub Actions web build check added.
+- [ ] Confirm reproducible clean install and production build in CI.
+- [ ] Add automated linting, component tests, and Firebase Emulator security-rule tests.
+- [ ] Verify all workflow runs and resolve failures.
 
-## Phase 1 — Web MVP stability (priority)
+## Phase 1 — Web MVP stability (current priority)
+- [ ] Import this repository into Vercel and deploy the Vite app.
+- [ ] Add the Vercel production domain to Firebase Authentication → Authorized domains.
 - [ ] Verify signup, login, logout, and password reset.
-- [ ] Verify room creation, invite code copy, joining, leaving, and membership.
-- [ ] Verify realtime messaging and persistence after reload and on a second device.
-- [ ] Validate Firestore rules against authorized and unauthorized scenarios.
+- [ ] Verify room creation, invite code copy, joining, and membership.
+- [ ] Verify realtime messaging and persistence across reloads and a second device.
+- [ ] Test Firestore rules for authorized and unauthorized users.
 - [ ] Fix UI errors, loading states, empty states, and mobile layout.
-- [ ] Deploy web app on an approved free tier and verify the public URL.
-- [ ] Add monitoring/error reporting only if a suitable free option exists and privacy is respected.
+- [ ] Verify the live public URL and update deployment documentation.
 
 ## Phase 2 — Messaging essentials
 - [ ] Unique @username with race-safe enforcement.
