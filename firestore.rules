@@ -2,37 +2,27 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    function roomPath(roomId) {
-      return /databases/$(database)/documents/rooms/$(roomId);
-    }
-    function codePath(code) {
-      return /databases/$(database)/documents/roomCodes/$(code);
-    }
-    function isMember(roomId) {
-      return signedIn() &&
-        exists(/databases/$(database)/documents/rooms/$(roomId)/members/$(request.auth.uid));
-    }
-
+    function roomPath(roomId) { return /databases/$(database)/documents/rooms/$(roomId); }
+    function codePath(code) { return /databases/$(database)/documents/roomCodes/$(code); }
+    function isMember(roomId) { return signedIn() && exists(/databases/$(database)/documents/rooms/$(roomId)/members/$(request.auth.uid)); }
+    function validRoomCode(code) { return code.matches('[A-F0-9]{6}') || code.matches('NS-[A-F0-9]{24}'); }
     match /profiles/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
-      allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['username', 'email', 'createdAt']);
+      allow create, update: if signedIn() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['username','email','createdAt']);
       allow delete: if false;
     }
-
     match /roomCodes/{code} {
       allow get: if signedIn();
       allow list: if false;
-      allow create: if signedIn()
-        && code.matches('NS-[A-F0-9]{24}')
+      allow create: if signedIn() && validRoomCode(code)
         && request.resource.data.keys().hasOnly(['roomId','passwordHash'])
         && request.resource.data.roomId is string
-        && (!('passwordHash' in request.resource.data) || (request.resource.data.passwordHash is string && request.resource.data.passwordHash.matches('[a-f0-9]{64}')))
+        && request.resource.data.passwordHash is string
+        && request.resource.data.passwordHash.matches('[a-f0-9]{64}')
         && getAfter(roomPath(request.resource.data.roomId)).data.owner == request.auth.uid
         && getAfter(roomPath(request.resource.data.roomId)).data.code == code;
       allow update, delete: if false;
     }
-
     match /rooms/{roomId} {
       allow get: if signedIn();
       allow list: if false;
@@ -42,20 +32,18 @@ service cloud.firestore {
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 40
-        && request.resource.data.code.matches('NS-[A-F0-9]{24}');
+        && validRoomCode(request.resource.data.code);
       allow update, delete: if false;
-
       match /members/{uid} {
         allow read: if isMember(roomId);
         allow create: if signedIn() && uid == request.auth.uid
           && request.resource.data.keys().hasOnly(['username','joinedAt'])
           && request.resource.data.username is string
           && request.resource.data.username.size() <= 40
-          && getAfter(roomPath(roomId)).data.code.matches('NS-[A-F0-9]{24}')
+          && validRoomCode(getAfter(roomPath(roomId)).data.code)
           && getAfter(codePath(getAfter(roomPath(roomId)).data.code)).data.roomId == roomId;
         allow update, delete: if false;
       }
-
       match /messages/{messageId} {
         allow read: if isMember(roomId);
         allow create: if isMember(roomId)
