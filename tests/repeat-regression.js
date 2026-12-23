@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 
-const repetitions = 10;
+const repetitions = 20;
 for (let run = 1; run <= repetitions; run += 1) {
   process.stdout.write("\n=== Regression pass " + run + "/" + repetitions + " ===\n");
   const result = spawnSync(process.execPath, ["--test"], { stdio: "inherit" });
