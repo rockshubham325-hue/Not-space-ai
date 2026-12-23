@@ -10,11 +10,11 @@ Work in order. Do not start later stages while earlier stages have release-block
 - [x] GitHub Actions Android APK workflow added (build not yet verified).
 - [x] Vercel SPA routing and deployment configuration added.
 - [x] GitHub Actions web build check added.
-- [ ] Confirm reproducible clean install and production build in CI.
-- [ ] Add automated linting, component tests, and Firebase Emulator security-rule tests.
-- [ ] Verify all workflow runs and resolve failures.
+- [x] Web regression suite and production build pass in GitHub Actions on commit 62cea35.\n- [x] Android debug APK build and artifact upload pass in GitHub Actions on commit 62cea35.\n- [ ] Confirm reproducible clean install with a committed lockfile.
+- [ ] Add linting, component tests, and Firebase Emulator security-rule tests (static rules checks are not emulator tests).
+- [x] Latest Web and Android workflows passed; earlier intermediate runs failed during dependency installation and were superseded by the successful latest commit.
 
-## Phase 1 — Web MVP stability (current priority)
+## Phase 1 — Web MVP stability (current priority)\n- [ ] Enforce the 4,000-character message limit in the UI and improve send-error feedback.\n- [ ] Add Firestore Emulator authorization tests before treating rules as verified.\n- [ ] Keep invite-code redemption private/test-only until abuse controls are adequate.
 - [ ] Import this repository into Vercel and deploy the Vite app.
 - [ ] Add the Vercel production domain to Firebase Authentication → Authorized domains.
 - [ ] Verify signup, login, logout, and password reset.
