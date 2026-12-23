@@ -45,4 +45,6 @@ test("Firestore rules deny broad collection listing and client-side message muta
   assert.match(rules, /match \/messages\/\{messageId\}/);
   assert.match(rules, /allow update, delete: if false/);
   assert.match(rules, /request\.resource\.data\.uid == request\.auth\.uid/);
+  const app = await readFile(new URL("../src/App.jsx", import.meta.url), "utf8");
+  assert.match(app, /maxLength=\{4000\}/);
 });
