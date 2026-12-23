@@ -1,3 +1,19 @@
-import {initializeApp} from "firebase/app";import {getAuth} from "firebase/auth";import {getFirestore} from "firebase/firestore";
-const c={apiKey:import.meta.env.VITE_FIREBASE_API_KEY,authDomain:import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,projectId:import.meta.env.VITE_FIREBASE_PROJECT_ID,storageBucket:import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,messagingSenderId:import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,appId:import.meta.env.VITE_FIREBASE_APP_ID};
-export const firebaseReady=Boolean(c.apiKey&&c.projectId&&c.appId);const app=firebaseReady?initializeApp(c):null;export const auth=app?getAuth(app):null;export const db=app?getFirestore(app):null;
+import { initializeApp } from "firebase/app";
+import { getAuth } from "firebase/auth";
+import { getFirestore } from "firebase/firestore";
+
+// Firebase Web configuration for the NoteSpace AI project.
+// These values identify the client app; Firestore Rules must protect all data.
+const c = {
+  apiKey: "AIzaSyDN9-t7ahYiRS2-SKpdh4i3gG73nw8DY7g",
+  authDomain: "notespace-81659.firebaseapp.com",
+  projectId: "notespace-81659",
+  storageBucket: "notespace-81659.firebasestorage.app",
+  messagingSenderId: "817752693474",
+  appId: "1:817752693474:web:a1e0f5d6ef073d8254dcbb",
+};
+
+const app = initializeApp(c);
+export const firebaseReady = true;
+export const auth = getAuth(app);
+export const db = getFirestore(app);
