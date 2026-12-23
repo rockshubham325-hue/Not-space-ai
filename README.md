@@ -47,6 +47,6 @@ This is an early MVP: email/password authentication, basic room creation/joining
 - [Incremental Roadmap](docs/ROADMAP.md)
 - [Automatic Maintenance Policy](docs/AUTO_MAINTENANCE.md)
 - [Firebase Setup](docs/FIREBASE_SETUP.md)
-- [Security Notes](docs/SECURITY.md)
+- [Security Notes](docs/SECURITY.md)\n- [Code Audit & Test Plan](docs/CODE_AUDIT_AND_TEST_PLAN.md)
 
 Future requests should update this same repository incrementally. Inspect current files first, preserve working behavior, run checks, and update the roadmap only after verification.
