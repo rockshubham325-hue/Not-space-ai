@@ -1,5 +1,5 @@
 import React,{useEffect,useState}from"react";
-import{MessageCircle,Users,Plus,LogOut,Send,Copy,LockKeyhole}from"lucide-react";
+import{MessageCircle,Users,Plus,Send,Copy,LockKeyhole}from"lucide-react";
 import{auth,db,firebaseReady}from"./firebase";
 import{makeRoomCode,normalizeRoomCode}from"./room-code";
 import{onAuthStateChanged,signInAnonymously,updateProfile}from"firebase/auth";
